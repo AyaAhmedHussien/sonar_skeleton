@@ -128,3 +128,21 @@ This file tracks each completed step and contribution in `sonar_skeleton` so the
   - Scripts: `compare_bandpass_filters.py`, `compare_chirp_windows.py`
   - Docs (`docs/`): `AYA_PROGRESS_LOG.md`, `FIGURES_AND_CAPTIONS_GUIDE.md`, `bandpass_filter_comparison_report.md`, `matched_filter_vs_energy_threshold_report.md`
   - Figures (`results/figures/filter_imgs/`): `01_transmitted_chirp_waveform_and_spectrogram.png` through `09_matched_filter_vs_energy_threshold_2m.png`
+
+---
+
+## Step 12 — Git Push/Merge, README Update, `src/record.py`, and `demo.py`
+- **Contributor:** Aya
+- **GitHub Repository:** `https://github.com/AyaAhmedHussien/sonar_skeleton` (branch `main`)
+- **Completed items:**
+  - Pushed Member 2 work on branch `aya/member2-filter-chirp-spectral`, then fast-forward merged into `main` (`e293353`).
+  - Updated `README.md` with team status, completed Member 2 summary, key real-data findings, and remaining team checklist (`fa8ed9a`).
+  - Implemented `src/record.py` (`play_and_record()`, `record_noise()`, `save_recording()`, and CLI for `--distance` / `--noise`) (`51dccb9`).
+  - Implemented `demo.py` using the selected **Chebyshev II (order 7)** filter and from-scratch `difference_equation_filter()` (`apply_filter()`), supporting live mode, `--file`, and `--plot` (`51dccb9`).
+    - Verified on `data/recordings/d_2.00_01.wav`: `A (matched filter): 2.005 m (SNR 30.1 dB) | B (energy threshold): no echo`.
+- **Remaining for the team:**
+  - `src/calibration.py` (`tau0`, `c_est`)
+  - `src/dsp_scratch.py` & `tests/verify_scratch.py` (DFT/FFT, direct & FFT cross-correlation, Hilbert)
+  - `src/detect.py` wired to `src/dsp_scratch.py` (and replacing SciPy calls in `src/ranging_methods.py`)
+  - `src/metrics.py` & `run_comparison.py` (final tables in `results/tables/`)
+  - Optional: room noise recording (`data/noise/`), two-reflector resolution experiment, final report (10–15 pages), video & presentation.
