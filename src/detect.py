@@ -1,4 +1,5 @@
 """Matched filter and detection.  Owner: Member 3"""
+import numpy as np
 from .dsp_scratch import xcorr_loops
 
 
@@ -13,8 +14,12 @@ def matched_filter(y, x):
 
 def noise_threshold(env_noise, k):
     """median + k*1.4826*MAD"""
-    # TODO
-    raise NotImplementedError
+    env = np.asarray(env_noise, dtype=float)
+    if env.size == 0:
+        raise ValueError("env_noise must not be empty")
+    med = np.median(env)
+    mad = np.median(np.abs(env - med))
+    return float(med + k * 1.4826 * mad)
 
 
 def parabolic(env, n):
