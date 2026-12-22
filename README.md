@@ -33,7 +33,7 @@ Implemented in `src/dsp_scratch.py` without `numpy.fft` or `scipy.fft`:
   python tests/test_fft.py
   python verify_fft_report.py   # real sonar check vs NumPy + 1 plot in results/figures/fft_imgs/
   ```
-See `docs/JANA_HANDOFF.md` for handoff notes and `docs/fft_verification_report.md` for verification results and figure caption.
+See `docs/JANA_HANDOFF.md` for handoff notes and `report/fft_verification_report.md` for the report, verification results, and figure.
 
 ## Key Findings So Far (Real Data — 25 Shots)
 - **Dataset:** 25 real `.wav` recordings in `data/recordings/` (`0.50, 1.00, 1.50, 2.00, 2.87 m`, 5 shots each, `fs = 48 kHz`, `T = 25 °C`).
@@ -67,7 +67,7 @@ See `docs/JANA_HANDOFF.md` for handoff notes and `docs/fft_verification_report.m
 
 ## Documentation
 - `docs/JANA_HANDOFF.md` — From-scratch Radix-2 DIT FFT handoff & validation (Jana)
-- `docs/fft_verification_report.md` — Short FFT vs NumPy verification & figure caption (Jana)
+- `report/fft_verification_report.md` — Radix-2 FFT implementation report, verification results & figure notes (Jana)
 - `docs/AYA_PROGRESS_LOG.md` — Step-by-step handoff log
 - `docs/FIGURES_AND_CAPTIONS_GUIDE.md` — Captions & explanations for all 9 figures in `results/figures/filter_imgs/`
 - `docs/bandpass_filter_comparison_report.md` — 5-filter comparison & Chebyshev II selection

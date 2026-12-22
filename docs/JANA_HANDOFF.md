@@ -33,7 +33,7 @@ Other stubs in `src/dsp_scratch.py` (`xcorr_loops`, `dft`, `xcorr_fft`, `hilbert
 - **Modified:** `src/dsp_scratch.py` — implemented `next_power_of_two()`, `next_pow2()`, `bit_reverse_reorder()`, `fft()`, and `ifft()`.
 - **Created:** `tests/test_fft.py` — unit tests comparing against `np.fft.fft` and `np.fft.ifft`.
 - **Created:** `verify_fft_report.py` — simple real-sonar verification script comparing from-scratch FFT/IFFT against NumPy and saving 1 plot.
-- **Created:** `docs/fft_verification_report.md` — short verification summary and figure caption for team review.
+- **Created:** `report/fft_verification_report.md` — Radix-2 FFT implementation report, verification results, figure, and notes for team review.
 - **Created:** `results/figures/fft_imgs/fft_vs_numpy_real_sonar.png` — overlaid spectra + absolute error plot.
 - **Created:** `docs/JANA_HANDOFF.md` — this handoff summary for Jana's section.
 - **Modified:** `README.md` — added a short FFT section and updated status/docs links.
@@ -84,4 +84,4 @@ python tests/test_fft.py
 python verify_fft_report.py
 ```
 
-See `docs/fft_verification_report.md` for the verification results (`max err = 1.20e-15`) and report caption.
+See `report/fft_verification_report.md` for the full report, verification results (`max err = 1.20e-15`), figure, and notes.
