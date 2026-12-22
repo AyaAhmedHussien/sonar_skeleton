@@ -5,7 +5,7 @@
 |---|---|---|---|
 | 1 | Recording, dataset, calibration | `src/record.py`, `src/calibration.py`, `data/` | Recordings added (`25` `.wav` files by Aya); `record.py` & `calibration.py` pending |
 | **2 (Aya)** | **Config, chirp, filter, spectral plots, comparisons** | `src/config.py`, `src/chirp.py`, `src/filters.py`, `src/spectral.py`, `compare_bandpass_filters.py`, `compare_chirp_windows.py` | **Done** |
-| 3 | From-scratch algorithms, detection | `src/dsp_scratch.py`, `src/detect.py`, `tests/verify_scratch.py` | Pending |
+| 3 | From-scratch algorithms, detection | `src/dsp_scratch.py`, `src/detect.py`, `tests/verify_scratch.py`, `tests/test_fft.py` | FFT/IFFT done by **Jana**; remaining pending |
 | 4 | Metrics, comparison runner, demo, report assembly | `src/metrics.py`, `src/ranging_methods.py`, `run_comparison.py`, `demo.py` | `src/ranging_methods.py` & method comparison report drafted by Aya; remaining pending |
 
 ## Setup
@@ -18,6 +18,22 @@ pip install -r requirements.txt
 python compare_bandpass_filters.py   # Compare Elliptic, Chebyshev I, Chebyshev II, Butterworth, FIR Kaiser
 python compare_chirp_windows.py      # Compare Rectangular, Tukey (0.2/0.5), Hamming, Hann, Blackman
 ```
+
+## From-Scratch Radix-2 FFT (Jana)
+Implemented in `src/dsp_scratch.py` without `numpy.fft` or `scipy.fft`:
+- **Functions:** `fft()`, `ifft()`, `next_power_of_two()` (plus `next_pow2()` alias and `bit_reverse_reorder()`). Supports 1D real and complex arrays of power-of-two length.
+- **How it works:**
+  - Reorders the input using **bit-reversal** indices.
+  - Runs **iterative butterfly stages** (`size = 2, 4, ..., N`) with twiddle factors `exp(-2j * pi * k / size)`.
+  - Computes **`ifft(X)`** as `conj(fft(conj(X))) / N`.
+- **Run tests & generate report figures:**
+  ```bash
+  pytest -v tests/test_fft.py
+  # or
+  python tests/test_fft.py
+  python verify_fft_report.py   # real sonar check vs NumPy + 1 plot in results/figures/fft_imgs/
+  ```
+See `docs/JANA_HANDOFF.md` for handoff notes and `docs/fft_verification_report.md` for verification results and figure caption.
 
 ## Key Findings So Far (Real Data — 25 Shots)
 - **Dataset:** 25 real `.wav` recordings in `data/recordings/` (`0.50, 1.00, 1.50, 2.00, 2.87 m`, 5 shots each, `fs = 48 kHz`, `T = 25 °C`).
@@ -40,7 +56,8 @@ python compare_chirp_windows.py      # Compare Rectangular, Tukey (0.2/0.5), Ham
 ### Remaining (Team)
 - [ ] Optional noise recordings (`data/noise/`) + `src/record.py`
 - [ ] Calibration (`src/calibration.py`: `tau0`, `c_est`)
-- [ ] From-scratch core algorithms (`src/dsp_scratch.py`: DFT/FFT, direct & FFT cross-correlation, Hilbert) verified vs library (`tests/verify_scratch.py`)
+- [x] From-scratch Radix-2 DIT FFT, IFFT, and `next_power_of_two()` in `src/dsp_scratch.py` + unit tests in `tests/test_fft.py` (**Jana**)
+- [ ] Remaining from-scratch algorithms (`src/dsp_scratch.py`: DFT, direct & FFT cross-correlation, Hilbert) verified vs library (`tests/verify_scratch.py`)
 - [ ] Detection module (`src/detect.py`) wired to `src/dsp_scratch.py` (and replace SciPy calls in `src/ranging_methods.py`)
 - [ ] Metrics & full comparison runner (`src/metrics.py`, `run_comparison.py`) using the selected Chebyshev II filter, saving final tables in `results/tables/`
 - [ ] Live demo script (`demo.py`) tested in several rooms
@@ -49,6 +66,8 @@ python compare_chirp_windows.py      # Compare Rectangular, Tukey (0.2/0.5), Ham
 - [ ] 3–5 min video & 10 min presentation
 
 ## Documentation
+- `docs/JANA_HANDOFF.md` — From-scratch Radix-2 DIT FFT handoff & validation (Jana)
+- `docs/fft_verification_report.md` — Short FFT vs NumPy verification & figure caption (Jana)
 - `docs/AYA_PROGRESS_LOG.md` — Step-by-step handoff log
 - `docs/FIGURES_AND_CAPTIONS_GUIDE.md` — Captions & explanations for all 9 figures in `results/figures/filter_imgs/`
 - `docs/bandpass_filter_comparison_report.md` — 5-filter comparison & Chebyshev II selection
