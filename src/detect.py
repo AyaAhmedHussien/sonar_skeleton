@@ -35,8 +35,25 @@ def parabolic(env, n):
 
 def detect_echo(env, thr, n_blank):
     """Return (n, delta) of first echo after blanking, or None."""
-    # TODO
-    raise NotImplementedError
+    env = np.asarray(env, dtype=float)
+    start = max(0, int(n_blank))
+    if start >= len(env):
+        return None
+
+    above = env[start:] > thr
+    if not np.any(above):
+        return None
+
+    # Find the first contiguous region above threshold after n_blank
+    first = int(np.argmax(above))
+    end = first
+    while end < len(above) and above[end]:
+        end += 1
+
+    # Take the peak inside that region so parabolic() sits on a true maximum
+    n = start + first + int(np.argmax(env[start + first : start + end]))
+    delta = parabolic(env, n)
+    return n, delta
 
 
 def estimate_distance(n, delta, fs, tau0, temp_c):
