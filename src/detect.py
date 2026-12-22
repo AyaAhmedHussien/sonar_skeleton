@@ -1,5 +1,6 @@
 """Matched filter and detection.  Owner: Member 3"""
 import numpy as np
+from .chirp import speed_of_sound
 from .dsp_scratch import xcorr_loops
 
 
@@ -57,5 +58,11 @@ def detect_echo(env, thr, n_blank):
 
 
 def estimate_distance(n, delta, fs, tau0, temp_c):
-    # TODO
-    raise NotImplementedError
+    """Convert echo sample position (n + delta) into distance in meters.
+
+    Uses calibration model tau_measured = (2 / c) * d + tau0, where tau0
+    is the system/direct-path delay in seconds and c depends on temp_c.
+    """
+    c = speed_of_sound(temp_c)
+    t_echo = (n + delta) / fs - tau0
+    return float(c * t_echo / 2.0)
