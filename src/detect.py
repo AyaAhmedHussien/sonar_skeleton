@@ -1,9 +1,14 @@
 """Matched filter and detection.  Owner: Member 3"""
+from .dsp_scratch import xcorr_loops
 
 
 def matched_filter(y, x):
-    # TODO
-    raise NotImplementedError
+    """Apply the matched filter to recording y using reference chirp x.
+
+    For real signals, correlating y with x is equivalent to convolving y
+    with the time-reversed chirp x[::-1]. Uses from-scratch xcorr_loops().
+    """
+    return xcorr_loops(y, x)
 
 
 def noise_threshold(env_noise, k):
