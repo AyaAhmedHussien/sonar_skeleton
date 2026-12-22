@@ -9,15 +9,7 @@ import numpy as np
 from scipy import signal
 from . import config as C
 from .chirp import speed_of_sound
-
-
-def _parabolic_interp(env, idx):
-    if 0 < idx < len(env) - 1:
-        a, b, c = env[idx - 1], env[idx], env[idx + 1]
-        den = a - 2 * b + c
-        if den != 0:
-            return idx + 0.5 * (a - c) / den
-    return float(idx)
+from .detect import estimate_distance, matched_filter, parabolic
 
 
 def method_a(recording, chirp, fs=C.FS, params=None):
@@ -26,12 +18,13 @@ def method_a(recording, chirp, fs=C.FS, params=None):
     Returns dict with keys: range (m or None), snr_db, env, direct, mf.
     """
     p = params or {}
-    c = p.get("c", speed_of_sound(p.get("temp_c", C.TEMP_C)))
+    temp_c = p.get("temp_c", C.TEMP_C)
+    c = p.get("c", speed_of_sound(temp_c))
     guard = p.get("guard_range", C.GUARD_RANGE)
     max_range = p.get("max_range", C.MAX_RANGE)
     thr_sigma = p.get("thr_sigma", 6.0)
 
-    mf = signal.correlate(recording, chirp, mode="full")[len(chirp) - 1:len(chirp) - 1 + len(recording)]
+    mf = matched_filter(recording, chirp)
     env = np.abs(signal.hilbert(mf))
     d = int(np.argmax(env))
     lo = d + int(round(2 * guard / c * fs))
@@ -47,9 +40,12 @@ def method_a(recording, chirp, fs=C.FS, params=None):
     if env[k] < thr_sigma * noise:
         return out
 
-    kk = _parabolic_interp(env, k)
-    dd = _parabolic_interp(env, d)
-    out["range"] = c * (kk - dd) / fs / 2.0
+    delta_k = parabolic(env, k)
+    delta_d = parabolic(env, d)
+    if "c" in p:
+        out["range"] = c * ((k + delta_k) - (d + delta_d)) / fs / 2.0
+    else:
+        out["range"] = estimate_distance(k, delta_k, fs, (d + delta_d) / fs, temp_c)
 
     mask = np.ones(len(mf), dtype=bool)
     for pk in (d, k):
