@@ -35,6 +35,31 @@ Implemented in `src/dsp_scratch.py` without `numpy.fft` or `scipy.fft`:
   ```
 See `docs/JANA_HANDOFF.md` for handoff notes and `report/fft_verification_report.md` for the report, verification results, and figure.
 
+## Amplitude Threshold Detection
+Modular, independent baseline detector in `src/ranging_methods.py` (`amplitude_threshold_detect()` and `plot_amplitude_threshold()`), ready to be compared against the Matched Filter (`method_a`) in the final performance comparison.
+
+- **How it works:**
+  1. Computes the analytic **Hilbert envelope** of the filtered signal.
+  2. Estimates background noise from an echo-free section (auto-selects the pre-chirp quiet region on real recordings, or accepts a custom `noise_window=(start_s, end_s)`).
+  3. Calculates noise mean $\mu$, standard deviation $\sigma$, and threshold $\text{thr} = \mu + 5\sigma$.
+  4. Finds the direct-path onset and detects the **first sample exceeding the threshold** after blanking the direct chirp (`max(T_CHIRP, 2*GUARD_RANGE/c)`).
+  5. Converts the arrival sample to echo time `t = (echo_idx - direct) / fs` and distance `d = c * t / 2` using `speed_of_sound()`.
+- **Python usage:**
+  ```python
+  from src.ranging_methods import amplitude_threshold_detect, plot_amplitude_threshold
+
+  res = amplitude_threshold_detect(rxf, fs)
+  print(res["echo_time"], res["range"], res["thr"])
+  plot_amplitude_threshold(rxf, res, fs=fs, save_path="results/figures/amplitude_threshold_2m.png")
+  ```
+- **Run from CLI & tests:**
+  ```bash
+  python demo.py --file data/recordings/d_2.00_01.wav --method amplitude --plot
+  python demo.py --file data/recordings/d_2.00_01.wav --method amplitude --save results/figures/amplitude_threshold_2m.png
+  pytest -v tests/test_amplitude_threshold.py
+  ```
+  See `docs/MOHAMED_HANDOFF.md` for handoff notes and real-data observations.
+
 ## Key Findings So Far (Real Data — 25 Shots)
 - **Dataset:** 25 real `.wav` recordings in `data/recordings/` (`0.50, 1.00, 1.50, 2.00, 2.87 m`, 5 shots each, `fs = 48 kHz`, `T = 25 °C`).
 - **Hardware tuning (`src/config.py`):** `REC_DURATION = 0.350 s` (covers `~225–230 ms` laptop sound-card latency) and `GUARD_RANGE = 0.46 m` (rejects near-field laptop body/screen echoes).
@@ -67,6 +92,7 @@ See `docs/JANA_HANDOFF.md` for handoff notes and `report/fft_verification_report
 
 ## Documentation
 - `docs/JANA_HANDOFF.md` — From-scratch Radix-2 DIT FFT handoff & validation (Jana)
+- `docs/MOHAMED_HANDOFF.md` — Amplitude Threshold Detection (`μ + 5σ`) handoff & notes (Mohamed)
 - `report/fft_verification_report.md` — Radix-2 FFT implementation report, verification results & figure notes (Jana)
 - `docs/AYA_PROGRESS_LOG.md` — Step-by-step handoff log
 - `docs/FIGURES_AND_CAPTIONS_GUIDE.md` — Captions & explanations for all 9 figures in `results/figures/filter_imgs/`
