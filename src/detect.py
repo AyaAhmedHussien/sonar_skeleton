@@ -23,9 +23,14 @@ def noise_threshold(env_noise, k):
 
 
 def parabolic(env, n):
-    """Sub-sample offset delta."""
-    # TODO
-    raise NotImplementedError
+    """Sub-sample offset delta around peak index n."""
+    if n <= 0 or n >= len(env) - 1:
+        return 0.0
+    a, b, c = float(env[n - 1]), float(env[n]), float(env[n + 1])
+    den = a - 2.0 * b + c
+    if den == 0.0:
+        return 0.0
+    return 0.5 * (a - c) / den
 
 
 def detect_echo(env, thr, n_blank):
